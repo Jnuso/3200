@@ -6,62 +6,60 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
-import com.example.criminalintentpractice.databinding.FragmentCrimeDetailBinding
+import androidx.fragment.app.viewModels
+import androidx.fragment.app.setFragmentResultListener
+import androidx.navigation.fragment.findNavController
+import androidx.core.os.bundleOf
 import java.util.Date
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.example.criminalintentpractice.databinding.FragmentCrimeDetailBinding
+import kotlinx.coroutines.launch
 import java.util.UUID
 
 class CrimeDetailFragment : Fragment() {
-
-    private lateinit var crime: Crime
-
     private var _binding: FragmentCrimeDetailBinding? = null
-
-    private val binding: FragmentCrimeDetailBinding
-        get() = checkNotNull(_binding) {
-            "Binding is only valid while the view exists"
-        }
+    private val binding get() = checkNotNull(_binding)
+    private val viewModel: CrimeDetailViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        crime = Crime(
-            id = UUID.randomUUID(),
-            title = "",
-            date = Date(),
-            isSolved = false
-        )
+        viewModel.load(UUID.fromString(requireArguments().getString("crimeId")))
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentCrimeDetailBinding.inflate(inflater, container, false)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        binding.apply {
-            crimeTitle.doOnTextChanged { text, _, _, _ ->
-                crime = crime.copy(title = text.toString())
+        binding.crimeTitle.doOnTextChanged { text, _, _, _ -> viewModel.update { it.copy(title = text.toString()) } }
+        binding.crimeSolved.setOnCheckedChangeListener { _, checked -> viewModel.update { it.copy(isSolved = checked) } }
+        binding.crimeDate.setOnClickListener {
+            viewModel.crime.value?.let { crime ->
+                findNavController().navigate(R.id.selectDate, bundleOf("crimeDate" to crime.date.time))
             }
-
-            crimeDate.apply {
-                text = crime.date.toString()
-                isEnabled = false
-            }
-
-            crimeSolved.setOnCheckedChangeListener { _, isChecked ->
-                crime = crime.copy(isSolved = isChecked)
+        }
+        setFragmentResultListener(DatePickerFragment.REQUEST_KEY) { _, result ->
+            viewModel.update { it.copy(date = Date(result.getLong(DatePickerFragment.DATE_KEY))) }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.crime.collect { crime ->
+                    if (crime != null) {
+                        if (binding.crimeTitle.text.toString() != crime.title) binding.crimeTitle.setText(crime.title)
+                        binding.crimeDate.text = crime.date.toString()
+                        binding.crimeSolved.isChecked = crime.isSolved
+                    }
+                }
             }
         }
     }
 
     override fun onDestroyView() {
-        super.onDestroyView()
         _binding = null
+        super.onDestroyView()
     }
 }

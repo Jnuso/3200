@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/nav_graph" app:startDestination="@id/crimeListFragment">
+    <fragment android:id="@+id/crimeListFragment" android:name="com.example.criminalintentpractice.CrimeListFragment">
+        <action android:id="@+id/showCrimeDetail" app:destination="@id/crimeDetailFragment" />
+    </fragment>
+    <fragment android:id="@+id/crimeDetailFragment" android:name="com.example.criminalintentpractice.CrimeDetailFragment">
+        <argument android:name="crimeId" app:argType="string" />
+        <action android:id="@+id/selectDate" app:destination="@id/datePickerFragment" />
+    </fragment>
+    <dialog android:id="@+id/datePickerFragment" android:name="com.example.criminalintentpractice.DatePickerFragment">
+        <argument android:name="crimeDate" app:argType="long" />
+    </dialog>
+</navigation>
