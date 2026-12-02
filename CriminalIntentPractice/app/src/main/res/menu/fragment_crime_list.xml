@@ -7,7 +7,7 @@
         android:id="@+id/new_crime"
         android:icon="@drawable/outline_add_24"
         android:title="@string/new_crime"
-        app:iconTint="?attr/colorOnSurface"
+        app:iconTint="?attr/colorOnPrimary"
         app:showAsAction="ifRoom|withText" />
 
 </menu>

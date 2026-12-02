@@ -18,6 +18,7 @@ class CrimeRepository private constructor(context: Context) {
 
     suspend fun updateCrime(crime: Crime) = database.crimeDao().updateCrime(crime)
     suspend fun addCrime(crime: Crime) = database.crimeDao().addCrime(crime)
+    suspend fun deleteCrime(crime: Crime) = database.crimeDao().deleteCrime(crime)
 
     companion object {
         private var instance: CrimeRepository? = null
