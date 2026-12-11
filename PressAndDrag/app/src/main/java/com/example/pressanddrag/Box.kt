@@ -15,4 +15,9 @@ data class Box(val start: PointF) {
         get() = min(start.y, end.y)
     val bottom: Float
         get() = max(start.y, end.y)
+
+    val width: Float
+        get() = right - left
+    val height: Float
+        get() = bottom - top
 }
